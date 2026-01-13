@@ -3,23 +3,29 @@ import './OccurrenceForm.css';
 
 const OccurrenceForm = ({ initialData, onSubmit, onCancel }) => {
   const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    location: '',
-    priority: 'Média',
-    status: 'Pendente',
-    date: new Date().toISOString().split('T')[0],
+    nome: '',
+    serie: '',
+    professor: '',
+    ra: '',
+    disciplina: '',
+    data_registro: new Date().toLocaleString('pt-BR'),
+    descricao: '',
+    url_documento: '',
+    data_retorno: '',
   });
 
   useEffect(() => {
     if (initialData) {
       setFormData({
-        title: initialData.title || '',
-        description: initialData.description || '',
-        location: initialData.location || '',
-        priority: initialData.priority || 'Média',
-        status: initialData.status || 'Pendente',
-        date: initialData.date || new Date().toISOString().split('T')[0],
+        nome: initialData.nome || '',
+        serie: initialData.serie || '',
+        professor: initialData.professor || '',
+        ra: initialData.ra || '',
+        disciplina: initialData.disciplina || '',
+        data_registro: initialData.data_registro || new Date().toLocaleString('pt-BR'),
+        descricao: initialData.descricao || '',
+        url_documento: initialData.url_documento || '',
+        data_retorno: initialData.data_retorno || '',
       });
     }
   }, [initialData]);
@@ -34,7 +40,12 @@ const OccurrenceForm = ({ initialData, onSubmit, onCancel }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit(formData);
+    // Atualiza a data de registro no momento do envio se for uma nova ocorrência
+    const dataToSubmit = {
+      ...formData,
+      data_registro: initialData ? formData.data_registro : new Date().toLocaleString('pt-BR')
+    };
+    onSubmit(dataToSubmit);
   };
 
   return (
@@ -42,90 +53,109 @@ const OccurrenceForm = ({ initialData, onSubmit, onCancel }) => {
       <div className="form-overlay" onClick={onCancel}></div>
       <div className="form-container">
         <div className="form-header">
-          <h2>{initialData ? '✏️ Editar Ocorrência' : '➕ Nova Ocorrência'}</h2>
+          <h2>{initialData ? '✏️ Editar Registro' : '➕ Novo Registro - BANCODEALUNOS'}</h2>
           <button className="close-btn" onClick={onCancel}>×</button>
         </div>
         
         <form onSubmit={handleSubmit}>
           <div className="form-grid">
             <div className="form-group">
-              <label>Título *</label>
+              <label>NOME *</label>
               <input
                 type="text"
-                name="title"
-                value={formData.title}
+                name="nome"
+                value={formData.nome}
                 onChange={handleChange}
                 className="form-control"
                 required
-                placeholder="Digite o título da ocorrência"
+                placeholder="Nome do aluno"
               />
             </div>
             
             <div className="form-group">
-              <label>Local *</label>
+              <label>SÉRIE *</label>
               <input
                 type="text"
-                name="location"
-                value={formData.location}
+                name="serie"
+                value={formData.serie}
                 onChange={handleChange}
                 className="form-control"
                 required
-                placeholder="Digite o local"
+                placeholder="Série/Ano"
+              />
+            </div>
+
+            <div className="form-group">
+              <label>RA</label>
+              <input
+                type="text"
+                name="ra"
+                value={formData.ra}
+                onChange={handleChange}
+                className="form-control"
+                placeholder="Registro do Aluno"
               />
             </div>
             
             <div className="form-group">
-              <label>Prioridade *</label>
-              <select
-                name="priority"
-                value={formData.priority}
+              <label>PROFESSOR *</label>
+              <input
+                type="text"
+                name="professor"
+                value={formData.professor}
                 onChange={handleChange}
                 className="form-control"
                 required
-              >
-                <option value="Baixa">Baixa</option>
-                <option value="Média">Média</option>
-                <option value="Alta">Alta</option>
-              </select>
+                placeholder="Nome do professor"
+              />
             </div>
-            
+
             <div className="form-group">
-              <label>Status *</label>
-              <select
-                name="status"
-                value={formData.status}
+              <label>DISCIPLINA *</label>
+              <input
+                type="text"
+                name="disciplina"
+                value={formData.disciplina}
                 onChange={handleChange}
                 className="form-control"
                 required
-              >
-                <option value="Pendente">Pendente</option>
-                <option value="Em Andamento">Em Andamento</option>
-                <option value="Resolvida">Resolvida</option>
-              </select>
+                placeholder="Disciplina"
+              />
+            </div>
+
+            <div className="form-group">
+              <label>DATA DE RETORNO</label>
+              <input
+                type="date"
+                name="data_retorno"
+                value={formData.data_retorno}
+                onChange={handleChange}
+                className="form-control"
+              />
+            </div>
+
+            <div className="form-group full-width">
+              <label>URL DO DOCUMENTO</label>
+              <input
+                type="url"
+                name="url_documento"
+                value={formData.url_documento}
+                onChange={handleChange}
+                className="form-control"
+                placeholder="https://link-do-documento.com"
+              />
             </div>
             
             <div className="form-group full-width">
-              <label>Descrição *</label>
+              <label>DESCRIÇÃO *</label>
               <textarea
-                name="description"
-                value={formData.description}
+                name="descricao"
+                value={formData.descricao}
                 onChange={handleChange}
                 className="form-control"
                 rows="4"
                 required
-                placeholder="Descreva a ocorrência em detalhes"
-              />
-            </div>
-            
-            <div className="form-group">
-              <label>Data *</label>
-              <input
-                type="date"
-                name="date"
-                value={formData.date}
-                onChange={handleChange}
-                className="form-control"
-                required
+                placeholder="Descrição detalhada"
               />
             </div>
           </div>
@@ -135,7 +165,7 @@ const OccurrenceForm = ({ initialData, onSubmit, onCancel }) => {
               Cancelar
             </button>
             <button type="submit" className="btn btn-primary">
-              {initialData ? 'Atualizar' : 'Criar'} Ocorrência
+              {initialData ? 'Atualizar' : 'Registrar'} no Banco
             </button>
           </div>
         </form>

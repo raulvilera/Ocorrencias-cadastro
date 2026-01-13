@@ -2,74 +2,59 @@ import React from 'react';
 import './OccurrenceList.css';
 
 const OccurrenceList = ({ occurrences, onEdit, onDelete }) => {
-  const getPriorityColor = (priority) => {
-    switch (priority) {
-      case 'Alta': return '#EF4444';
-      case 'Média': return '#F59E0B';
-      case 'Baixa': return '#10B981';
-      default: return '#6B7280';
-    }
-  };
-
-  const getStatusBadge = (status) => {
-    switch (status) {
-      case 'Resolvida': return '✅ Resolvida';
-      case 'Pendente': return '⏳ Pendente';
-      case 'Em Andamento': return '🔄 Em Andamento';
-      default: return status;
-    }
-  };
-
   return (
     <div className="occurrence-list">
-      <h2>📋 Lista de Ocorrências</h2>
+      <h2>📋 BANCODEALUNOS - Registros</h2>
       
       {occurrences.length === 0 ? (
         <div className="empty-state">
-          <p>Nenhuma ocorrência encontrada. Crie a primeira ocorrência!</p>
+          <p>Nenhum registro encontrado no Banco de Alunos.</p>
         </div>
       ) : (
         <div className="table-container">
           <table>
             <thead>
               <tr>
-                <th>Título</th>
-                <th>Descrição</th>
-                <th>Local</th>
-                <th>Prioridade</th>
-                <th>Status</th>
-                <th>Data</th>
-                <th>Ações</th>
+                <th>NOME</th>
+                <th>SÉRIE</th>
+                <th>PROFESSOR</th>
+                <th>RA</th>
+                <th>DISCIPLINA</th>
+                <th>DATA REGISTRO</th>
+                <th>DESCRIÇÃO</th>
+                <th>URL DOC</th>
+                <th>RETORNO</th>
+                <th>AÇÕES</th>
               </tr>
             </thead>
             <tbody>
-              {occurrences.map((occurrence) => (
-                <tr key={occurrence.id || occurrence.timestamp}>
-                  <td>{occurrence.title}</td>
-                  <td className="description-cell">{occurrence.description}</td>
-                  <td>{occurrence.location}</td>
+              {occurrences.map((item, index) => (
+                <tr key={item.id || index}>
+                  <td>{item.nome}</td>
+                  <td>{item.serie}</td>
+                  <td>{item.professor}</td>
+                  <td>{item.ra}</td>
+                  <td>{item.disciplina}</td>
+                  <td>{item.data_registro}</td>
+                  <td className="description-cell" title={item.descricao}>{item.descricao}</td>
                   <td>
-                    <span 
-                      className="priority-badge"
-                      style={{ backgroundColor: getPriorityColor(occurrence.priority) }}
-                    >
-                      {occurrence.priority}
-                    </span>
+                    {item.url_documento ? (
+                      <a href={item.url_documento} target="_blank" rel="noopener noreferrer">Ver Doc</a>
+                    ) : '-'}
                   </td>
-                  <td>{getStatusBadge(occurrence.status)}</td>
-                  <td>{new Date(occurrence.date).toLocaleDateString('pt-BR')}</td>
+                  <td>{item.data_retorno ? new Date(item.data_retorno).toLocaleDateString('pt-BR') : '-'}</td>
                   <td>
                     <div className="actions">
                       <button 
                         className="btn-action btn-edit"
-                        onClick={() => onEdit(occurrence)}
+                        onClick={() => onEdit(item)}
                         title="Editar"
                       >
                         ✏️
                       </button>
                       <button 
                         className="btn-action btn-delete"
-                        onClick={() => onDelete(occurrence.id || occurrence.timestamp)}
+                        onClick={() => onDelete(item.id || index)}
                         title="Excluir"
                       >
                         🗑️
